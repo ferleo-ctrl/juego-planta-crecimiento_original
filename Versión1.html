@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Planta Creciente</title>
+    <style>
+        /* Estilos generales del cuerpo */
+        body {
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f0f8ff; /* Un azul cielo claro */
+            flex-direction: column;
+        }
+
+        /* Contenedor principal del juego */
+        #game-container {
+            text-align: center;
+            background: #fff;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: #2e8b57; /* Verde mar */
+        }
+
+        /* Área donde se mostrará la planta */
+        #plant-area {
+            width: 200px;
+            height: 300px;
+            border: 2px dashed #8b4513; /* Marrón silla de montar */
+            border-radius: 10px;
+            margin: 20px auto;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end; /* Alinea la planta en la parte inferior */
+            background-color: #f5deb3; /* Trigo */
+            overflow: hidden; /* Oculta cualquier parte de la imagen que se salga */
+        }
+
+        /* Estilos para la imagen de la planta */
+        #plant-image {
+            width: 50%; /* Tamaño inicial de la semilla */
+            transition: all 0.5s ease-in-out; /* Animación suave para el crecimiento */
+        }
+
+        /* Botón de acción */
+        #grow-button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            background-color: #4682b4; /* Azul acero */
+            color: white;
+            border: none;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+
+        #grow-button:hover {
+            background-color: #5a9bd4;
+        }
+
+        /* Mensaje de estado */
+        #status-message {
+            margin-top: 15px;
+            font-size: 18px;
+            color: #333;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        <h1>¡Cuida tu Planta! 🌱</h1>
+        <p>Haz clic en el botón para regarla y verla crecer.</p>
+
+        <div id="plant-area">
+            <img id="plant-image" src="https://image.flaticon.com/icons/png/512/2165/2165579.png" alt="Planta en crecimiento">
+        </div>
+
+        <button id="grow-button">Regar 💧</button>
+        <div id="status-message">La semilla está esperando.</div>
+    </div>
+
+    <script>
+        // --- Variables del juego ---
+        let growthLevel = 0; // Nivel de crecimiento actual
+        const maxGrowthLevel = 5; // Nivel máximo antes de cosechar
+
+        // URLs de las imágenes para cada etapa de crecimiento
+        const plantStages = [
+            "https://www.flaticon.com/svg/static/icons/svg/3081/3081478.svg", // 0: Semilla
+            "https://www.flaticon.com/svg/static/icons/svg/3081/3081507.svg", // 1: Brote
+            "https://www.flaticon.com/svg/static/icons/svg/3081/3081525.svg", // 2: Planta pequeña
+            "https://www.flaticon.com/svg/static/icons/svg/3081/3081559.svg", // 3: Planta mediana
+            "https://www.flaticon.com/svg/static/icons/svg/3081/3081589.svg", // 4: Planta grande con flor
+            "https://www.flaticon.com/svg/static/icons/svg/1037/1037233.svg"  // 5: ¡Frutos! (Cosecha)
+        ];
+
+        // --- Elementos del DOM ---
+        const plantImage = document.getElementById('plant-image');
+        const growButton = document.getElementById('grow-button');
+        const statusMessage = document.getElementById('status-message');
+
+        // --- Lógica del juego ---
+
+        // Configurar el estado inicial
+        plantImage.src = plantStages[0];
+        plantImage.style.width = '20%'; // Tamaño inicial de la semilla
+
+        // Añadir un "escuchador" de eventos al botón
+        growButton.addEventListener('click', function() {
+            // Solo crece si no ha alcanzado el nivel máximo
+            if (growthLevel < maxGrowthLevel) {
+                growthLevel++;
+                updatePlant();
+            }
+        });
+
+        // Función para actualizar la planta
+        function updatePlant() {
+            // Actualiza la imagen
+            plantImage.src = plantStages[growthLevel];
+
+            // Ajusta el tamaño de la imagen para simular crecimiento
+            let newSize = 20 + (growthLevel * 16); // Aumenta el tamaño en porcentaje
+            plantImage.style.width = newSize + '%';
+
+            // Actualiza el mensaje de estado
+            switch(growthLevel) {
+                case 0:
+                    statusMessage.textContent = "La semilla está esperando.";
+                    break;
+                case 1:
+                    statusMessage.textContent = "¡Ha aparecido un pequeño brote!";
+                    break;
+                case 2:
+                    statusMessage.textContent = "La planta está creciendo fuerte.";
+                    break;
+                case 3:
+                    statusMessage.textContent = "Se ve más grande y saludable.";
+                    break;
+                case 4:
+                    statusMessage.textContent = "¡Wow, ha florecido una hermosa flor! 🌸";
+                    break;
+                case 5:
+                    statusMessage.textContent = "¡Felicidades! ¡Tu planta ha dado frutos! 🍅";
+                    growButton.textContent = "¡Cosechado!";
+                    growButton.disabled = true; // Desactiva el botón al final
+                    break;
+            }
+        }
+    </script>
+
+</body>
+</html>

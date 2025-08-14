@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Planta Creciente (Corregido)</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f0f8ff;
+            flex-direction: column;
+        }
+        #game-container {
+            text-align: center;
+            background: #fff;
+            padding: 20px 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            width: 320px;
+        }
+        h1 {
+            color: #2e8b57;
+        }
+        #plant-area {
+            width: 200px;
+            height: 300px;
+            border: 2px dashed #8b4513;
+            border-radius: 10px;
+            margin: 20px auto;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            background-color: #f5deb3;
+            overflow: hidden;
+        }
+        #plant-image {
+            /* El tamaño se controla con JS, pero la transición es clave */
+            transition: all 0.5s ease-in-out;
+        }
+        #grow-button {
+            padding: 12px 25px;
+            font-size: 18px;
+            cursor: pointer;
+            background-color: #4682b4;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            transition: background-color 0.3s, transform 0.1s;
+        }
+        #grow-button:hover {
+            background-color: #5a9bd4;
+        }
+        #grow-button:active {
+            transform: scale(0.95); /* Efecto de clic */
+        }
+        #grow-button:disabled {
+            background-color: #999;
+            cursor: not-allowed;
+        }
+        #status-message {
+            margin-top: 20px;
+            font-size: 18px;
+            color: #333;
+            font-weight: bold;
+            min-height: 25px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        <h1>¡Cuida tu Planta! 🌱</h1>
+        <p>Haz clic en el botón para regarla y verla crecer.</p>
+
+        <div id="plant-area">
+            <img id="plant-image" src="" alt="Planta en crecimiento">
+        </div>
+
+        <button id="grow-button">Regar 💧</button>
+        <div id="status-message"></div>
+    </div>
+
+    <script>
+        // --- Variables del juego ---
+        let growthLevel = 0;
+        const maxGrowthLevel = 5;
+
+        // --- IMÁGENES INTEGRADAS (BASE64) ---
+        // Ahora las imágenes están dentro del código y siempre funcionarán.
+        const plantStages = [
+            // 0: Semilla
+            "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cGF0aCBkPSJNMjU2IDMyYzI2LjUgMCA0OC4xIDIxLjUgNDggNDhzLTIxLjUgNDgtNDggNDgtNDgtMjEuNS00OC00OCAyMS41LTQ4IDQ4LTQ4em0wIDM4NGMtMjYuNSAwLTQ4LjEtMjEuNS00OC00OHMyMS41LTQ4IDQ4LTQ4IDQ4IDIxLjUgNDggNDgtMjEuNSA0OCA0OC00OHptLTEyOC02NGMtMjYuNSAwLTQ4LjEtMjEuNS00OC00OHMyMS41LTQ4IDQ4LTQ4IDQ4IDIxLjUgNDggNDgtMjEuNSA0OCA0OC00OHptMjU2IDBjMjYuNSAwIDQ4LjEgMjEuNSA0OCA0OHMtMjEuNSA0OC00OCA0OC00OC0yMS41LTQ4LTQ4IDIxLjUtNDggNDgtNDh6TTEyOCAxOTJjLTI2LjUgMC00OC4xLTIxLjUtNDgtNDhzMjEuNS00OCA0OC00OCA0OCAyMS41IDQ4IDQ4LTIxLjUgNDggNDgtNDh6bTI1NiAwbDI2LjUgMCA0OC4xIDIxLjUgNDggNDhzLTIxLjUgNDgtNDggNDgtNDgtMjEuNS00OC00OCAyMS41LTQ4IDQ4LTQ4eiIvPjwvc3ZnPg==",
+            // 1: Brote
+            "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cGF0aCBkPSJNMjU2IDMyYzM1LjMgMCA2NCAyOC43IDY0IDY0djY0aC02NGMwLTM1LjMgMjguNy02NCA2NC02NHptMCAyNTZoNjRjMzUuMyAwIDY0LTI4LjcgNjQtNjRzLTI4LjctNjQtNjQtNjRoLTY0djEyOHptLTEyOC0xMjhjMC0zNS4zIDI4LjctNjQgNjQtNjRoNjR2MTI4aC02NGMtMzUuMyAwLTY0LTI4LjctNjQtNjR6bS02NCA2NGMwIDM1LjMgMjguNyA2NCA2NCA2NHM2NC0yOC43IDY0LTY0aC0xMjh6bTI1NiAwYzM1LjMgMCA2NCAyOC43IDY0IDY0czI4LjcgNjQgNjQgNjRoLTEyOHYtMTI4eiIvPjwvc3ZnPg==",
+            // 2: Planta pequeña
+            "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAANQSURBVHhe7ZxLy45RGIbX9x2Q4Na/YEuSmLgBwY04cdeGxcUNGDFgY/I7dIuMSXIjl+Ty38YtATcguAHRbhyKqKnqVvXuvt/nT9pUdVdVr+p7fa461alT6ss4jvM/V2sYMNPzGciYmR4gY2Z6gIyZ6QEyZqaHrQBm+sAzM33gmaV6gIyZ6QEyZqaH3Qtm+sAzM33gmbV6gIyZ6QEyZqaH3Qtm+sAzM33gmbV6gIyZ6QEyZqaH3Qtm+sAzM33gmbV6gIyZ6QEyZqaH3Qtm+sAzM33gmbV6gIyZ6QEyZqaH3Qtm+sAzM33gmbV6gIyZ6QEyZqaH3Qtm+sAzM33gmbV6gIyZ6QEyZqaH3Qtm+sAzM33gmbV6gIyZ6QEyZqaH3Qtm+sAzM33gmbV6gIyZ6QEyZqaH3Qv213lS5ur4nL7lS7k2r2tA5+u4WfW9Lq9XfS9Lqu71/e6WVT/k6yq/y/W2z+H93GZ1rA0bW3L61u22lq21w89q2t9bV/0bVvK1v5uW9/+W5Z1+67Wq3+b1b9L1d51sK7+vVpf/bvsL13d6w890/sY6N3f+uH3e6k2t6xufW/X+t66+966re+t7+16/b3W95221/921l7/O9pf/tvd+9qG3f9g4/c92Pv+Nrf31rb1pW1961tfe9fWvve1ff8v2/tftv+/bf//2///t////D//jP8P/+M/w//4z/D//jP8P/+M/w//4z/D//jP8P/+M/w//4z/D//jP8P/+M/w//4z/D//jP8P/+M/w//4z/D//jP8P/+M/w//4z/D//jP8P/+M/w//4z/D//jP8P/+M/w//4z/D//jP8P/+M/w//4z/D//jP8P/+M/w//4z/D//jP8P/+M/w

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¡Mi Planta Creciente! 🌱</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #e8f5e9; /* Verde muy claro */
+            flex-direction: column;
+        }
+        #game-container {
+            text-align: center;
+            background: #ffffff;
+            padding: 20px 30px;
+            border-radius: 20px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            width: 320px;
+        }
+        h1 {
+            color: #388e3c; /* Verde oscuro */
+            font-size: 28px;
+        }
+        #plant-area {
+            width: 200px;
+            height: 300px;
+            border: 3px dashed #a1887f; /* Marrón tierra */
+            border-radius: 15px;
+            margin: 20px auto;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            background-color: #f5e1b7; /* Arena */
+            overflow: hidden;
+        }
+        #plant-image {
+            width: 20%; /* Tamaño inicial */
+            transition: all 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55); /* Animación con rebote */
+        }
+        #grow-button {
+            padding: 12px 25px;
+            font-size: 18px;
+            cursor: pointer;
+            background: linear-gradient(45deg, #29b6f6, #0288d1);
+            color: white;
+            border: none;
+            border-radius: 50px; /* Botón redondeado */
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 128, 255, 0.3);
+        }
+        #grow-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 128, 255, 0.4);
+        }
+        #grow-button:active {
+            transform: translateY(1px) scale(0.98);
+        }
+        #grow-button:disabled {
+            background: #bdbdbd;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+        #status-message {
+            margin-top: 20px;
+            font-size: 18px;
+            color: #555;
+            font-weight: bold;
+            min-height: 25px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        <h1>¡Cuida tu Planta! 🌱</h1>
+        <p>Haz clic en "Regar" para darle vida.</p>
+
+        <div id="plant-area">
+            <img id="plant-image" src="" alt="Planta en crecimiento">
+        </div>
+
+        <button id="grow-button">Regar 💧</button>
+        <div id="status-message"></div>
+    </div>
+
+    <script>
+        let growthLevel = 0;
+        const maxGrowthLevel = 5;
+
+        // --- IMÁGENES INTEGRADAS (CORREGIDAS Y FUNCIONALES) ---
+        const plantStages = [
+            // 0: Semilla
+            "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHBhdGggZmlsbD0iIzc5NTVhYiIgZD0iTTE2IDRjLTYuNjI3IDAtMTIgNS4zNzMtMTIgMTJzNS4zNzMgMTIgMTIgMTIgMTItNS4zNzMgMTItMTItNS4zNzMtMTItMTItMTJ6bTAgMjBjLTQuNDE4IDAtOC0zLjU4Mi04LThzMy41ODItOCA4LTggOCAzLjU4MiA4IDggMCAwIDAtOCg4eiIvPjxwYXRoIGZpbGw9IiM4YjVkYmMiIGQ9Ik0xNiA2Yy01LjUyMyAwLTEwIDQuNDc3LTEwIDEwczQuNDc3IDEwIDEwIDEwIDEwLTQuNDc3IDEwLTEwLTQuNDc3LTEwLTEwLTEweiIvPjwvc3ZnPg==",
+            // 1: Brote
+            "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iIzgyNzcyMSIgZD0iTTEyIDEySDEwQzEwIDExLjQ1IDkuOCA5LjUgOC41IDguNUM3LjIgNy41IDUuNSA3IDQgN0MzIDcgMiA4IDIgMTBIMFYxMkgwVjE0SDBWMTZIMFYxOEgwVjIwSDBWMjJINFYyMEg0VjE4SDRWMTZINFYxNEg0QzUgMTQgNS4zIDEzLjkgNiAxMy41QzYuNyAxMy4xIDcgMTIuNiA3IDEySDEwVjE0SDEyVjEyWk0xNCAxMkgxMkMyIDEzLjQgMy4zIDE1LjcgMy41IDE3SDMuOEM0LjEgMTYuMyA0LjYgMTUuMiA1LjMgMTRDNiAxMi44IDcuMyAxMS44IDkgMTFDMTAuNyAxMC4yIDEyLjQgMTAgMTQgMTBWMjJDMTYgMjIgMTggMjIgMjAgMjJWMjBDMjAgMTggMjAgMTYgMjAgMTRDMjAgMTIgMjIgMTAgMjIgOEgyMEMyMCA2IDE4IDYgMTYgNlYxMEgxNFYxMloiLz48cGF0aCBmaWxsPSIjNmM5YzQ1IiBkPSJNMjIgOEgyMEMyMCAxMCAyMCAxMiAxOCAxMkMxNiAxMiAxNiAxMCAxNiA4SDE0VjZIMTZWNEMxOCA0IDE4IDIgMjAgMkMyMiAyIDIyIDQgMjIgNlY4WiIvPjwvc3ZnPg==",
+            // 2: Planta Pequeña
+            "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHB
